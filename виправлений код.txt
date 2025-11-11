@@ -1,0 +1,176 @@
+using System;
+using System.IO;
+using System.Text;
+using System.Collections;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading;
+using System.Threading.Tasks;
+
+namespace Bad.Example
+{
+    public class Program
+    {
+        public static bool FLAG = true;
+        public static string datafile = "data.txt";
+        public static double PI = Math.PI;
+
+        public static void Main(string[] a)
+        {
+            Console.WriteLine("start");
+            try
+            {
+                var A = ReadNums(datafile);
+                var B = ReadNums(datafile);
+
+                int total = FLAG ? calc(A) * 4 : -1;
+
+                DoThing(1, 2, new List<int>());
+
+                A.Sort(); A.Reverse();
+                B.Sort(); B.Reverse();
+
+                string mode = a.Length > 0 ? a[0] : "x";
+                if (mode == "x" || mode == "y" || mode == "z")
+                {
+                    Console.WriteLine(
+                        "MODE=" + mode +
+                        " TEMP=" + total +
+                        " LEN=" + B.Count +
+                        " time=" + DateTime.Now +
+                        " pi=" + PI +
+                        " cwd=" + Directory.GetCurrentDirectory() +
+                        " users=" + Util.Join(GetUsers()));
+                }
+                else
+                {
+                    Console.WriteLine("UNKNOWN MODE");
+                }
+
+                Console.WriteLine(
+                    "Final: SUM=" + total +
+                    " ; A=" + string.Join(",", A) +
+                    " ; B=" + string.Join(",", B) +
+                    " ; res=" + string.Join("|", FormatUsers(GetUsers())) +
+                    " ; path=" + datafile +
+                    " ; PI=" + PI +
+                    " ; MathStuff=" + (Math.Sin(PI / 2) + Math.Cos(PI) + Math.Sqrt(Math.Abs(-42))));
+            }
+            catch (Exception)
+            {
+            }
+
+            Console.WriteLine("done");
+        }
+
+        static List<int> DoThing(int x, int y, List<int> z)
+        {
+            if (z == null) z = new List<int>();
+            z.Add(x);
+            z.Add(y);
+            var r = new List<int>();
+            foreach (var q in z) { r.Add(q * q); }
+            return r;
+        }
+
+        static int calc(List<int> l)
+        {
+            int s = 0;
+            foreach (var i in l) { s = s + i; }
+            return s;
+        }
+
+        static List<int> ReadNums(string p)
+        {
+            var outList = new List<int>(); StreamReader sr = null;
+            try
+            {
+                sr = new StreamReader(p, Encoding.UTF8);
+                string line = sr.ReadLine(); string all = "";
+                while (line != null) { all += line; line = sr.ReadLine(); }
+                foreach (var s in all.Split(',')) { outList.Add(int.Parse(s.Trim())); }
+            }
+            catch (Exception)
+            {
+                string fb = "1,2, 3 ,4 ,5,6,7 , 8 , 9 , 10";
+                foreach (var s in fb.Split(','))
+                {
+                    try
+                    {
+                        outList.Add(int.Parse(System.Text.RegularExpressions.Regex.Replace(s, @"\s+", "")));
+                    }
+                    catch { }
+                }
+            }
+            finally { try { if (sr != null) sr.Close(); } catch { } }
+            return outList;
+        }
+
+        static List<Hashtable> GetUsers()
+        {
+            var u = new List<Hashtable>();
+            var m1 = new Hashtable(); m1["Name"] = "Ivan"; m1["age"] = 30; m1["City"] = "Kyiv"; u.Add(m1);
+            var m2 = new Hashtable(); m2["Name"] = "Olga"; m2["age"] = 25; u.Add(m2);
+            var m3 = new Hashtable(); m3["age"] = 41; m3["NAME"] = "Stepan"; m3["CITY"] = "Lviv"; u.Add(m3);
+            return u;
+        }
+
+        static List<string> FormatUsers(List<Hashtable> users)
+        {
+            var res = new List<string>();
+            foreach (Hashtable u in users)
+            {
+                res.Add(u["Name"] + " - age:" + u["age"] + " -   city:" + (u["City"] ?? (u["city"] ?? (u["CITY"] ?? (u["NAME"] ?? "")))));
+            }
+            foreach (var obj in users)
+            {
+                var m = (Hashtable)obj; var nm = "" + (m["Name"] ?? m["NAME"]); var ag = "" + m["age"]; var ct = (m["City"] ?? m["city"] ?? m["CITY"]);
+                res.Add(nm + " - age:" + ag + " - city:" + ct);
+            }
+            return res;
+        }
+
+        static async Task DoWeirdAsync()
+        {
+            await Task.Run(() => { Thread.Sleep(10); });
+            await Task.Delay(5).ContinueWith(t => { });
+            await Task.Yield(); if (DateTime.Now.Millisecond % 2 == 0) { await BadThing(); } else { await BadThing(); }
+        }
+        static async Task BadThing() { await Task.Delay(1); }
+
+        public class Util
+        {
+            public static string Join(IEnumerable list)
+            {
+                string s = "";
+                foreach (var x in list) { s += x + ","; }
+                return s;
+            }
+
+            public int state = 0;
+            public string Name { get { state++; return "N" + state; } set { state = value.Length; } }
+
+            public void Weird()
+            {
+                int i = 0;
+            start:
+                i++;
+                if (i < 2) goto start;
+            }
+        }
+
+        class otherThing
+        {
+            public static async void Go()
+            {
+                if (Program.FLAG == true)
+                {
+                    Console.WriteLine("other go");
+                    Thread.Sleep(1);
+                    await Task.Delay(1);
+                }
+                else { }
+            }
+        }
+    }
+}
